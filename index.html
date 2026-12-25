@@ -1,0 +1,68 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>Rumo — minhas viagens</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--c:#fff;--t:#14302c;--m:#5b706c;--a:#0b6e62;--x:#b23a48}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c1a;--c:#1a2d2a;--t:#e8f2ef;--m:#9db5b0;--a:#3fbfab;--x:#f08a94}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 80px)}
+h1{font-size:26px;margin:0 0 12px}h3{margin:18px 0 8px}
+input,select,button{font:inherit;color:var(--t);background:var(--c);border:1px solid #8885;border-radius:10px;padding:9px;max-width:100%}
+input{width:100%;margin:3px 0}button.p{background:var(--a);color:var(--bg);border:0;font-weight:600}
+.card{background:var(--c);border-radius:16px;overflow:hidden;margin-bottom:10px}.in{padding:12px}
+.card img{width:100%;height:240px;object-fit:cover;display:block;pointer-events:none;background:#8883}
+#sw{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.r>.g{flex:1}small,.m{color:var(--m)}
+#map{height:65vh;border-radius:16px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--c);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);z-index:999}
+nav button{flex:1;border:0;background:none}nav .on{color:var(--a);font-weight:700}
+</style></head><body><h1>Rumo</h1><main id="v"></main><nav id="n"></nav>
+<script>
+const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={dest:'',ini:'',fim:'',me:null,deck:[],saved:[],out:[],plan:{}},tab='b',wx={},road={},msg='',map;
+try{Object.assign(S,JSON.parse(localStorage.rumo||'{}'))}catch(_){}
+const save=()=>{try{localStorage.rumo=JSON.stringify(S)}catch(_){}};
+const J=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const km=(a,b)=>{const d=Math.PI/180,x=Math.sin((b.lat-a.lat)*d/2)**2+Math.cos(a.lat*d)*Math.cos(b.lat*d)*Math.sin((b.lon-a.lon)*d/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const dist=p=>!S.me?'':road[p.id]?road[p.id]+' de carro':km(S.me,p).toFixed(0)+' km em linha reta';
+const days=()=>{const o=[];if(!S.ini||!S.fim)return o;for(let d=new Date(S.ini+'T12:00Z');o.length<30&&d<=new Date(S.fim+'T12:00Z');d.setUTCDate(d.getUTCDate()+1))o.push(d.toISOString().slice(0,10));return o};
+const br=d=>d.split('-').reverse().slice(0,2).join('/');
+const nom=q=>J('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=pt-BR&q='+encodeURIComponent(q));
+function locate(){navigator.geolocation?.getCurrentPosition(p=>{S.me={lat:p.coords.latitude,lon:p.coords.longitude};save();roads();render()},()=>{msg='Não consegui sua localização. Libere em Ajustes ou informe a cidade de partida.';render()})}
+async function partida(){const q=prompt('Cidade de partida');if(!q)return;try{const[r]=await nom(q);S.me={lat:+r.lat,lon:+r.lon};road={};save();roads()}catch(_){msg='Cidade de partida não encontrada.'}render()}
+async function roads(){if(!S.me||!S.saved.length)return;try{const l=S.saved.slice(0,90),r=await J('https://router.project-osrm.org/table/v1/driving/'+[S.me,...l].map(p=>p.lon+','+p.lat).join(';')+'?sources=0&annotations=distance,duration');l.forEach((p,i)=>{const m=r.distances[0][i+1],s=r.durations[0][i+1];if(m!=null)road[p.id]=Math.round(m/1000)+' km, '+Math.floor(s/3600)+'h'+String(Math.round(s%3600/60)).padStart(2,'0')});render()}catch(_){}}
+async function weather(){for(const p of S.saved){if(wx[p.id])continue;try{const d=(await J(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16`)).daily;wx[p.id]={};d.time.forEach((t,i)=>{const c=d.weather_code[i],ic=c<2?'☀️':c<4?'⛅':c<50?'🌫️':c<95?(c>70&&c<78?'❄️':'🌧️'):'⛈️';wx[p.id][t]=`${ic} ${Math.round(d.temperature_2m_min[i])}–${Math.round(d.temperature_2m_max[i])}°C, chuva ${d.precipitation_probability_max[i]??'–'}%`});if(tab=='r')render()}catch(_){}}}
+async function buscar(){const q=$('q').value.trim();S.ini=$('a').value;S.fim=$('b').value;if(!q){msg='Informe o destino.';return render()}if(S.ini&&S.fim&&S.fim<S.ini){msg='A data final é antes da inicial.';return render()}
+msg='Buscando atrações…';render();try{const[g]=await nom(q);if(!g)throw 0;S.dest=q;
+const r=await J('https://pt.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=50&gsrsearch='+encodeURIComponent(`nearcoord:30km,${g.lat},${g.lon}`)+'&prop=coordinates|pageimages|extracts&colimit=50&pilimit=50&pithumbsize=700&exintro=1&explaintext=1&exsentences=3&exlimit=20');
+let all=Object.values(r.query?.pages||{});
+const semTexto=all.filter(x=>!x.extract).map(x=>x.pageid);
+for(let i=0;i<semTexto.length;i+=20){const t=await J('https://pt.wikipedia.org/w/api.php?origin=*&action=query&format=json&prop=extracts&exintro=1&explaintext=1&exsentences=3&exlimit=20&pageids='+semTexto.slice(i,i+20).join('|'));all.forEach(x=>x.extract||=t.query.pages[x.pageid]?.extract)}
+const ja=new Set([...S.saved.map(p=>p.id),...S.out]);
+S.deck=all.filter(x=>x.thumbnail&&x.coordinates&&!ja.has(x.pageid)&&!/escola|colégio|futebol|clube|rádio|emissora|hospital|eleiç|microrregião|^município|região/i.test(x.title+' '+(x.extract||'').slice(0,60))).map(x=>({id:x.pageid,n:x.title,d:x.extract||'',img:x.thumbnail.source,lat:x.coordinates[0].lat,lon:x.coordinates[0].lon}));
+msg=S.deck.length?'':'Nada novo com foto por aqui. Tente outra cidade ou adicione um local pelo nome.'}catch(_){msg='A busca falhou. Confira o nome e a internet.'}save();render()}
+async function manual(){const q=prompt('Nome do local e cidade');if(!q)return;try{const[r]=await nom(q);S.saved.push({id:Date.now(),n:r.display_name.split(',')[0],d:r.display_name,lat:+r.lat,lon:+r.lon});S.plan={};save();roads()}catch(_){msg='Local não encontrado.'}render()}
+function decide(ok){const p=S.deck.shift();if(!p)return;ok?(S.saved.push(p),S.plan={}):S.out.push(p.id);save();if(ok)roads();render()}
+function montar(){const d=days();if(!d.length){msg='Defina início e fim na aba Buscar.';return render()}
+let rest=[...S.saved],cur=S.me||rest[0];const order=[];while(rest.length){rest.sort((a,b)=>km(cur,a)-km(cur,b));cur=rest.shift();order.push(cur)}
+const por=Math.ceil(order.length/d.length)||1;S.plan={};order.forEach((p,i)=>S.plan[p.id]={d:d[Math.floor(i/por)],h:['09:00','11:00','14:00','16:00','18:00'][i%por]||'19:00'});save();render()}
+function set(id,k,v){S.plan[id]={...S.plan[id],[k]:v};save();render()}
+function del(id){S.saved=S.saved.filter(p=>p.id!=id);delete S.plan[id];save();render()}
+function render(){map?.remove();map=null;
+$('n').innerHTML=[['b','Buscar'],['s','Salvos ('+S.saved.length+')'],['m','Mapa'],['r','Roteiro']].map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';msg='';render()">${t}</button>`).join('');
+let h=msg?`<p class="m">${e(msg)}</p>`:'';
+if(tab=='b'){const p=S.deck[0];h+=`<div class="card in"><input id="q" placeholder="Para onde? Ex.: Gramado, RS" value="${e(S.dest)}"><div class="r"><label class="g">Início<input type="date" id="a" value="${S.ini}"></label><label class="g">Fim<input type="date" id="b" value="${S.fim}"></label></div><button class="p" onclick="buscar()">Buscar atrações</button></div>`;
+if(p)h+=`<div class="card" id="sw"><img src="${e(p.img)}" alt=""><div class="in"><b>${e(p.n)}</b><br><small>${dist(p)}</small><p>${e(p.d)}</p></div></div><div class="r"><button class="g" onclick="decide(0)">✕ Descartar</button><button class="g p" onclick="decide(1)">♥ Quero ir</button></div><p class="m">Arraste para a direita para salvar, para a esquerda para descartar. Restam ${S.deck.length}.</p>`}
+if(tab=='s')h+=`<button onclick="manual()">+ Adicionar local pelo nome</button><h3>Quero ir</h3>`+(S.saved.map(p=>`<div class="card in"><b>${e(p.n)}</b><br><small>${dist(p)}</small><div class="r"><button onclick="del(${p.id})">Remover</button></div></div>`).join('')||'<p class="m">Salve atrações na aba Buscar.</p>')+(S.out.length?'<button onclick="S.out=[];save();render()">Rever descartados na próxima busca</button>':'');
+if(tab=='m')h+=`<div class="r"><button onclick="locate()">Usar minha localização</button><button onclick="partida()">Informar partida</button></div><p></p><div id="map"></div>`;
+if(tab=='r'){h+=`<button class="p" onclick="montar()">Montar roteiro automático</button>`;const d=days(),sel=p=>`<select onchange="set(${p.id},'d',this.value)"><option value="">Sem dia</option>${d.map(x=>`<option value="${x}" ${S.plan[p.id]?.d==x?'selected':''}>${br(x)}</option>`).join('')}</select>`;
+[...d,''].forEach((day,i)=>{const l=S.saved.filter(p=>{const x=S.plan[p.id]?.d;return day?x==day:!d.includes(x)}).sort((a,b)=>(S.plan[a.id]?.h||'').localeCompare(S.plan[b.id]?.h||''));if(!day&&!l.length)return;h+=`<h3>${day?'Dia '+(i+1)+', '+br(day):'Ainda sem dia'}</h3>`+(l.map(p=>`<div class="card in"><b>${e(p.n)}</b><br><small>${day?wx[p.id]?.[day]||'Previsão ainda indisponível (só até 16 dias antes)':''}</small><div class="r">${sel(p)}<input type="time" style="width:auto" value="${S.plan[p.id]?.h||''}" onchange="set(${p.id},'h',this.value)"></div><input placeholder="Anotações, reservas, ingressos" value="${e(S.plan[p.id]?.o)}" onchange="set(${p.id},'o',this.value)"></div>`).join('')||'<p class="m">Dia livre.</p>')});weather()}
+$('v').innerHTML=h;
+if(tab=='b'&&$('sw'))swipe($('sw'));
+if(tab=='m'){const pts=S.saved.map(p=>[p.lat,p.lon]);if(S.me)pts.push([S.me.lat,S.me.lon]);map=L.map('map').setView([-28.29,-53.5],7);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+S.saved.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:9,color:'#0b6e62',fillOpacity:.8}).addTo(map).bindPopup(`<b>${e(p.n)}</b><br>${dist(p)}`));
+if(S.me)L.circleMarker([S.me.lat,S.me.lon],{radius:9,color:'#b23a48',fillOpacity:1}).addTo(map).bindPopup('Você está aqui');if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:13})}}
+function swipe(c){let x0=null,dx=0;c.onpointerdown=v=>{x0=v.clientX;dx=0;c.setPointerCapture(v.pointerId)};c.onpointermove=v=>{if(x0===null)return;dx=v.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`};c.onpointerup=c.onpointercancel=()=>{x0=null;Math.abs(dx)>90?decide(dx>0):c.style.transform=''}}
+render();if(!S.me)locate();else roads();
+</script></body></html>
