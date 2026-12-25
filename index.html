@@ -3,21 +3,29 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><title>Rumo — minhas viagens</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef3f1;--c:#fff;--t:#14302c;--m:#5b706c;--a:#0b6e62;--x:#b23a48}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c1a;--c:#1a2d2a;--t:#e8f2ef;--m:#9db5b0;--a:#3fbfab;--x:#f08a94}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 -apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 80px)}
-h1{font-size:26px;margin:0 0 12px}h3{margin:18px 0 8px}
-input,select,button{font:inherit;color:var(--t);background:var(--c);border:1px solid #8885;border-radius:10px;padding:9px;max-width:100%}
-input{width:100%;margin:3px 0}button.p{background:var(--a);color:var(--bg);border:0;font-weight:600}
-.card{background:var(--c);border-radius:16px;overflow:hidden;margin-bottom:10px}.in{padding:12px}
-.card img{width:100%;height:240px;object-fit:cover;display:block;pointer-events:none;background:#8883}
-#sw{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+:root{color-scheme:light;--bg:#f6f2ea;--c:#fff;--t:#132a33;--m:#687a80;--a:#e4572e;--x:#c2334d;--s:#0f766e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0b171c;--c:#152730;--t:#f2eee6;--m:#9fb2b8;--a:#ff7a50;--x:#ff8095;--s:#45c4b4}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 Inter,-apple-system,sans-serif;padding:0 16px calc(env(safe-area-inset-bottom) + 96px)}
+header{margin:0 -16px 16px;padding:calc(env(safe-area-inset-top) + 20px) 20px 22px;background:linear-gradient(135deg,#0b3b46,#0f766e 60%,#e4572e 140%);color:#fff;border-radius:0 0 28px 28px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.15}h1{font-size:30px}header p{margin:4px 0 0;opacity:.85}h3{font-size:21px;margin:24px 0 10px}h2{font-size:25px}
+input,select,button{font:inherit;color:var(--t);background:var(--bg);border:1px solid #8883;border-radius:14px;padding:11px;max-width:100%}
+input{width:100%;margin:4px 0}button{font-weight:600}button.p{background:var(--a);color:#fff;border:0;width:100%;padding:14px;box-shadow:0 8px 20px #e4572e44}
+a{color:var(--s);font-weight:600}.card{background:var(--c);border-radius:24px;overflow:hidden;margin-bottom:12px;box-shadow:0 8px 28px #0b3b4618}.in{padding:16px}
 .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.r>.g{flex:1}small,.m{color:var(--m)}
-#map{height:65vh;border-radius:16px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--c);padding:6px 6px calc(env(safe-area-inset-bottom) + 6px);z-index:999}
-nav button{flex:1;border:0;background:none}nav .on{color:var(--a);font-weight:700}
-</style></head><body><h1>Rumo</h1><main id="v"></main><nav id="n"></nav>
+label.chip{display:inline-block;margin:0 4px 8px 0}.chip input{position:absolute;opacity:0;width:1px}.chip span{display:inline-block;padding:8px 13px;border-radius:99px;border:1px solid #8884}.chip input:checked+span{background:var(--s);border-color:var(--s);color:var(--bg)}
+#sw{position:relative;height:62vh;min-height:400px;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:linear-gradient(160deg,#0f766e,#0b3b46);color:#fff}
+#sw img{position:absolute;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ov{position:absolute;bottom:0;left:0;right:0;padding:80px 18px 18px;background:linear-gradient(transparent,#06181ef2 55%)}.ov small{color:#ffffffc0}.ov a{color:#ffb59e}.ov p{margin:6px 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ic{position:absolute;top:28%;width:100%;text-align:center;font-size:80px}
+.stamp{position:absolute;top:24px;left:20px;z-index:2;font:600 24px Fraunces,serif;border:3px solid;border-radius:12px;padding:4px 14px;opacity:0;background:#0008}
+.act{justify-content:center;gap:28px;margin:4px 0}.act button{width:66px;height:66px;border-radius:50%;font-size:26px;background:var(--c);box-shadow:0 6px 18px #0002}
+.tl{border-left:2px dashed var(--s);margin-left:8px;padding-left:14px}.hora{font:600 20px Fraunces,serif;color:var(--s)}
+#map{height:62vh;border-radius:24px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 8px);display:flex;background:var(--c);padding:6px;border-radius:22px;box-shadow:0 8px 30px #0004;z-index:999}
+nav button{flex:1;border:0;background:none;font-size:12px;padding:6px 0;color:var(--m)}nav .on{color:var(--a);background:#e4572e18}nav b{display:block;font-size:20px}
+</style></head><body><header><h1>Rumo</h1><p id="sub"></p></header><main id="v"></main><nav id="n"></nav>
 <script>
 const $=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let S={dest:'',ini:'',fim:'',me:null,deck:[],saved:[],out:[],plan:{}},tab='b',wx={},road={},msg='',map;
@@ -37,18 +45,18 @@ const CATS={g:['🍽️ Gastronomia',['["amenity"~"^(restaurant|cafe|ice_cream|b
 n:['🌳 Natureza e trilhas',['["leisure"~"^(park|nature_reserve|garden)$"]','["natural"~"^(peak|waterfall|beach|cave_entrance)$"]','["waterway"="waterfall"]','["route"="hiking"]','["boundary"="protected_area"]']],
 t:['📸 Pontos turísticos',['["tourism"~"^(attraction|museum|viewpoint|artwork|gallery)$"]','["historic"~"^(monument|memorial|castle|ruins|building|church)$"]']],
 l:['🎡 Lazer',['["tourism"~"^(theme_park|zoo|aquarium)$"]','["leisure"~"^(water_park|marina)$"]','["amenity"~"^(theatre|cinema)$"]']]};
-const chips=()=>Object.entries(CATS).map(([k,c])=>`<label><input type="checkbox" class="ct" value="${k}" style="width:auto" ${(S.cats||'gntl').includes(k)?'checked':''}> ${c[0]}</label>`).join('<br>');
+const chips=()=>Object.entries(CATS).map(([k,c])=>`<label class="chip"><input type="checkbox" class="ct" value="${k}" ${(S.cats||'gntl').includes(k)?'checked':''}><span>${c[0]}</span></label>`).join('');
 const catDe=t=>/restaurant|cafe|ice_cream|biergarten|pub/.test(t.amenity)||t.craft||t.shop||t.tourism=='wine_cellar'?'g':t.natural||t.waterway||t.route||t.boundary||/park$|nature_reserve|garden/.test(t.leisure)&&t.leisure!='water_park'?'n':/theme_park|zoo|aquarium/.test(t.tourism)||t.leisure||t.amenity?'l':'t';
 async function overpass(q){for(const u of ['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter']){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams({data:q})});if(r.ok)return await r.json()}catch(_){}}throw 0}
 async function buscar(){const q=$('q').value.trim();S.ini=$('a').value;S.fim=$('b').value;S.cats=[...document.querySelectorAll('.ct:checked')].map(x=>x.value).join('');
 if(!q||!S.cats){msg='Informe o destino e ao menos uma categoria.';return render()}if(S.ini&&S.fim&&S.fim<S.ini){msg='A data final é antes da inicial.';return render()}
 S.dest=q;msg='Buscando atrações… pode levar até um minuto.';S.deck=[];render();
-try{const[g]=await nom(q);if(!g)throw 0;const around=`(around:20000,${g.lat},${g.lon})`;
+try{const[g]=await nom(q);if(!g)throw 0;S.centro={lat:+g.lat,lon:+g.lon};const around=`(around:20000,${g.lat},${g.lon})`;
 const query='[out:json][timeout:50];'+[...S.cats].map(k=>'('+CATS[k][1].map(f=>`nwr${f}["name"]${around};`).join('')+');out center 120;').join('');
 const r=await overpass(query),ja=new Set([...S.saved.map(p=>p.n),...S.out]),grupos={g:[],n:[],t:[],l:[]};
 for(const x of r.elements){const t=x.tags,c=x.center||x,id=x.id*10+['node','way','relation'].indexOf(x.type);if(!c.lat||ja.has(t.name)||ja.has(id))continue;ja.add(t.name);const k=catDe(t);if(!S.cats.includes(k))continue;
 const rua=[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(', ');
-grupos[k].push({id,n:t.name,cat:k,lat:c.lat,lon:c.lon,wiki:t.wikipedia,foto:t.wikimedia_commons?.startsWith('File:')?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(t.wikimedia_commons.slice(5))+'?width=700':t.image?.match(/^https:.*\.(jpe?g|png|webp)$/i)?.[0],
+grupos[k].push({id,n:t['name:pt']||t.name,cat:k,lat:c.lat,lon:c.lon,wiki:t.wikipedia,foto:t.wikimedia_commons?.startsWith('File:')?'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(t.wikimedia_commons.slice(5))+'?width=700':t.image?.match(/^https:.*\.(jpe?g|png|webp)$/i)?.[0],
 d:[t.description,t.cuisine&&'Cozinha: '+t.cuisine.replace(/_/g,' ').replace(/;/g,', '),rua,t.opening_hours&&'Horário: '+t.opening_hours,t.phone||t['contact:phone']].filter(Boolean).join(' · '),
 score:!!t.wikipedia*4+!!(t.image||t.wikimedia_commons)*3+!!t.website+!!t.opening_hours+!!t.description})}
 Object.values(grupos).forEach(l=>l.sort((a,b)=>b.score-a.score));
@@ -58,26 +66,42 @@ async function completar(p){p.ok=1;try{if(p.wiki){const[l,...t]=p.wiki.split(':'
 p.img||=p.foto;if(!p.img){const c=await J(`https://commons.wikimedia.org/w/api.php?origin=*&format=json&action=query&generator=geosearch&ggscoord=${p.lat}%7C${p.lon}&ggsradius=150&ggsnamespace=6&ggslimit=1&prop=imageinfo&iiprop=url&iiurlwidth=700`),i=Object.values(c.query?.pages||{})[0]?.imageinfo?.[0];if(i){p.img=i.thumburl;p.perto=1}}}catch(_){p.img||=p.foto}save();if(tab=='b'&&S.deck[0]===p)render()}
 const gm=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+' '+S.dest);
 async function manual(){const q=prompt('Nome do local e cidade');if(!q)return;try{const[r]=await nom(q);S.saved.push({id:Date.now(),n:r.display_name.split(',')[0],d:r.display_name,lat:+r.lat,lon:+r.lon});S.plan={};save();roads()}catch(_){msg='Local não encontrado.'}render()}
-function decide(ok){const p=S.deck.shift();if(!p)return;ok?(S.saved.push(p),S.plan={}):S.out.push(p.id);save();if(ok)roads();render()}
-function montar(){const d=days();if(!d.length){msg='Defina início e fim na aba Buscar.';return render()}
-let rest=[...S.saved],cur=S.me||rest[0];const order=[];while(rest.length){rest.sort((a,b)=>km(cur,a)-km(cur,b));cur=rest.shift();order.push(cur)}
-const por=Math.ceil(order.length/d.length)||1;S.plan={};order.forEach((p,i)=>S.plan[p.id]={d:d[Math.floor(i/por)],h:['09:00','11:00','14:00','16:00','18:00'][i%por]||'19:00'});save();render()}
+S.lixo||=[];S.obj??='';S.ritmo||=8;S.ini0||='09:00';
+function decide(ok){const p=S.deck.shift();if(!p)return;if(ok){S.saved.push(p);roads()}else{S.out.push(p.id);S.lixo.push(p)}save();render()}
+function volta(id,quero){const p=S.lixo.find(x=>x.id==id);S.lixo=S.lixo.filter(x=>x!==p);S.out=S.out.filter(x=>x!=id);quero?S.saved.push(p):S.deck.unshift(p);save();if(quero)roads();else tab='b';render()}
+const DUR={g:90,n:150,t:75,l:180},min=h=>+h.slice(0,2)*60+ +h.slice(3),hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const chuva=(p,d)=>+(wx[p.id]?.[d]?.match(/chuva (\d+)/)?.[1]||0);
+async function montar(){const d=days();if(!d.length){msg='Defina início e fim na aba Explorar.';return render()}if(!S.saved.length){msg='Salve alguns locais primeiro.';return render()}
+if(Object.keys(S.plan).length&&!confirm('Refazer o roteiro? Seus ajustes serão substituídos.'))return;
+msg='Montando com a previsão do tempo…';render();await weather();S.plan={};let pool=[...S.saved];const base=S.centro||pool[0],ini=min(S.ini0),fim=ini+S.ritmo*60;
+d.forEach((day,i)=>{let cur=base,t=ini,almoco=0,jantar=0,n=0;const cota=Math.ceil(pool.length/(d.length-i));
+while(n<cota+1){const ok=pool.filter(p=>!(p.cat=='n'&&chuva(p,day)>=60));const perto=l=>l.sort((a,b)=>km(cur,a)-(S.obj.includes(a.cat)?8:0)-km(cur,b)+(S.obj.includes(b.cat)?8:0))[0];
+let p,com=ok.filter(x=>x.cat=='g'),outros=ok.filter(x=>x.cat!='g');
+if(!almoco&&t>=660&&t<900&&com.length){p=perto(com);t=Math.max(t,720);almoco=1}else if(!jantar&&t>=1080&&com.length){p=perto(com);t=Math.max(t,1170);jantar=1}else if(outros.length&&t<fim)p=perto(outros);else if(!almoco&&com.length&&t<900){p=perto(com);t=Math.max(t,720);almoco=1}else if(!jantar&&com.length&&n){p=perto(com);t=Math.max(t,1170);jantar=1}else break;
+const ida=Math.min(180,Math.round((km(cur,p)/40*60+10)/5)*5),h=p.cat=='g'?t:t+ida,dur=DUR[p.cat]||90;if(p.cat!='g'&&n&&h+dur>fim+30)break;
+S.plan[p.id]={d:day,h:hm(h),dur};t=h+dur;cur=p;n++;pool=pool.filter(x=>x!==p)}});
+msg=pool.length?pool.length+' local(is) não couberam ou pedem tempo seco. Ajuste o dia abaixo.':'';save();render()}
 function set(id,k,v){S.plan[id]={...S.plan[id],[k]:v};save();render()}
 function del(id){S.saved=S.saved.filter(p=>p.id!=id);delete S.plan[id];save();render()}
-function render(){map?.remove();map=null;
-$('n').innerHTML=[['b','Buscar'],['s','Salvos ('+S.saved.length+')'],['m','Mapa'],['r','Roteiro']].map(([k,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';msg='';render()">${t}</button>`).join('');
+function pref(){S.obj=[...document.querySelectorAll('.ob:checked')].map(x=>x.value).join('');S.ritmo=+$('rt').value;S.ini0=$('h0').value||'09:00';save()}
+const foto=p=>p.img?`<img src="${e(p.img)}" style="width:100%;height:130px;object-fit:cover;display:block">`:'';
+function render(){map?.remove();map=null;const d=days();
+$('sub').textContent=S.dest?S.dest+(d.length?` · ${br(d[0])} a ${br(d.at(-1))}`:''):'Para onde vamos agora?';
+$('n').innerHTML=[['b','🧭','Explorar'],['s','♥','Salvos'],['m','🗺️','Mapa'],['r','🗓️','Roteiro']].map(([k,i,t])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';msg='';render()"><b>${i}</b>${t}${k=='s'&&S.saved.length?' '+S.saved.length:''}</button>`).join('');
 let h=msg?`<p class="m">${e(msg)}</p>`:'';
-if(tab=='b'){const p=S.deck[0];h+=`<div class="card in"><input id="q" placeholder="Para onde? Ex.: Gramado, RS" value="${e(S.dest)}"><div class="r"><label class="g">Início<input type="date" id="a" value="${S.ini}"></label><label class="g">Fim<input type="date" id="b" value="${S.fim}"></label></div><p>${chips()}</p><button class="p" onclick="buscar()">Buscar atrações</button></div>`;
-if(p&&!p.ok)completar(p);if(p)h+=`<div class="card" id="sw">${p.img?`<img src="${e(p.img)}" alt="">`:`<div style="font-size:64px;text-align:center;padding:40px">${CATS[p.cat]?.[0].split(' ')[0]||'📍'}<br><small style="font-size:14px">${p.ok?'Sem foto disponível':'Carregando foto…'}</small></div>`}<div class="in"><small>${CATS[p.cat]?.[0]||''}${p.perto?' · foto dos arredores':''}</small><br><b>${e(p.n)}</b><br><small>${dist(p)}</small><p>${e(p.d)}</p><a style="color:var(--a)" target="_blank" href="${e(gm(p))}">Ver fotos e avaliações no Google Maps</a></div></div><div class="r"><button class="g" onclick="decide(0)">✕ Descartar</button><button class="g p" onclick="decide(1)">♥ Quero ir</button></div><p class="m">Arraste para a direita para salvar, para a esquerda para descartar. Restam ${S.deck.length}.</p>`}
-if(tab=='s')h+=`<button onclick="manual()">+ Adicionar local pelo nome</button><h3>Quero ir</h3>`+(S.saved.map(p=>`<div class="card in"><b>${e(p.n)}</b><br><small>${dist(p)}</small><div class="r"><a style="color:var(--a)" target="_blank" href="${e(gm(p))}">Google Maps</a><button onclick="del(${p.id})">Remover</button></div></div>`).join('')||'<p class="m">Salve atrações na aba Buscar.</p>')+(S.out.length?'<button onclick="S.out=[];save();render()">Rever descartados na próxima busca</button>':'');
-if(tab=='m')h+=`<div class="r"><button onclick="locate()">Usar minha localização</button><button onclick="partida()">Informar partida</button></div><p></p><div id="map"></div>`;
-if(tab=='r'){h+=`<button class="p" onclick="montar()">Montar roteiro automático</button>`;const d=days(),sel=p=>`<select onchange="set(${p.id},'d',this.value)"><option value="">Sem dia</option>${d.map(x=>`<option value="${x}" ${S.plan[p.id]?.d==x?'selected':''}>${br(x)}</option>`).join('')}</select>`;
-[...d,''].forEach((day,i)=>{const l=S.saved.filter(p=>{const x=S.plan[p.id]?.d;return day?x==day:!d.includes(x)}).sort((a,b)=>(S.plan[a.id]?.h||'').localeCompare(S.plan[b.id]?.h||''));if(!day&&!l.length)return;h+=`<h3>${day?'Dia '+(i+1)+', '+br(day):'Ainda sem dia'}</h3>`+(l.map(p=>`<div class="card in"><b>${e(p.n)}</b><br><small>${day?wx[p.id]?.[day]||'Previsão ainda indisponível (só até 16 dias antes)':''}</small><div class="r">${sel(p)}<input type="time" style="width:auto" value="${S.plan[p.id]?.h||''}" onchange="set(${p.id},'h',this.value)"></div><input placeholder="Anotações, reservas, ingressos" value="${e(S.plan[p.id]?.o)}" onchange="set(${p.id},'o',this.value)"></div>`).join('')||'<p class="m">Dia livre.</p>')});weather()}
+if(tab=='b'){const p=S.deck[0];h+=`<details class="card in" ${p?'':'open'}><summary><b>Planejar destino</b></summary><input id="q" placeholder="Cidade e país. Ex.: Florença, Itália" value="${e(S.dest)}"><div class="r"><label class="g">Ida<input type="date" id="a" value="${S.ini}"></label><label class="g">Volta<input type="date" id="b" value="${S.fim}"></label></div><p>${chips()}</p><button class="p" onclick="buscar()">Explorar destino</button></details>`;
+if(p){if(!p.ok)completar(p);h+=`<div class="card" id="sw">${p.img?`<img src="${e(p.img)}" alt="">`:`<div class="ic">${CATS[p.cat][0].split(' ')[0]}</div>`}<span class="stamp"></span><div class="ov"><small>${CATS[p.cat][0]}${p.perto?' · foto dos arredores':''}</small><h2>${e(p.n)}</h2><small>${dist(p)}</small><p>${e(p.d)}</p><a target="_blank" href="${e(gm(p))}">Fotos e avaliações ↗</a></div></div><div class="r act"><button aria-label="Descartar" style="color:var(--x)" onclick="decide(0)">✕</button><button aria-label="Quero ir" style="color:var(--s)" onclick="decide(1)">♥</button></div><p class="m" style="text-align:center">${S.deck.length} lugares para descobrir</p>`}}
+if(tab=='s'){h+=`<button class="p" onclick="manual()">+ Adicionar local pelo nome</button><h3>Quero ir</h3>`+(S.saved.map(p=>`<div class="card">${foto(p)}<div class="in"><b>${e(p.n)}</b><br><small>${dist(p)}</small><div class="r"><a class="g" target="_blank" href="${e(gm(p))}">Google Maps ↗</a><button onclick="del(${p.id})">Remover</button></div></div></div>`).join('')||'<p class="m">Deslize para a direita o que quiser visitar.</p>')+`<h3>Descartados</h3>`+(S.lixo.map(p=>`<div class="card in"><b>${e(p.n)}</b><div class="r"><button class="g" onclick="volta(${p.id})">Rever</button><button class="g" onclick="volta(${p.id},1)">♥ Quero ir</button></div></div>`).join('')||'<p class="m">Nada descartado.</p>')+(S.out.length>S.lixo.length?'<button onclick="S.out=S.lixo.map(p=>p.id);save();render()">Liberar descartes antigos na próxima busca</button>':'')}
+if(tab=='m')h+=`<div class="r"><button class="g" onclick="locate()">Minha localização</button><button class="g" onclick="partida()">Informar partida</button></div><p></p><div id="map"></div>`;
+if(tab=='r'){h+=`<div class="card in"><h2>Sua viagem</h2><p class="m">O que você mais quer viver?</p>${Object.entries(CATS).map(([k,c])=>`<label class="chip"><input type="checkbox" class="ob" value="${k}" ${S.obj.includes(k)?'checked':''} onchange="pref()"><span>${c[0]}</span></label>`).join('')}<div class="r"><label class="g">Ritmo<select id="rt" style="width:100%" onchange="pref()">${[[6,'Tranquilo'],[8,'Equilibrado'],[10,'Intenso']].map(([v,t])=>`<option value="${v}" ${S.ritmo==v?'selected':''}>${t}</option>`).join('')}</select></label><label class="g">Começar às<input type="time" id="h0" value="${S.ini0}" onchange="pref()"></label></div><p></p><button class="p" onclick="montar()">✨ Sugerir roteiro</button></div>`;
+const sel=(p,k,op,v)=>`<select onchange="set(${p.id},'${k}',this.value)">${op.map(([a,t])=>`<option value="${a}" ${v==a?'selected':''}>${t}</option>`).join('')}</select>`;
+[...d,''].forEach((day,i)=>{const l=S.saved.filter(p=>{const x=S.plan[p.id]?.d;return day?x==day:!d.includes(x)}).sort((a,b)=>(S.plan[a.id]?.h||'').localeCompare(S.plan[b.id]?.h||''));if(!day&&!l.length)return;
+h+=`<h3>${day?'Dia '+(i+1)+' · '+br(day):'Sem dia definido'}</h3><div class="tl">`+(l.map(p=>{const x=S.plan[p.id]||{},w=day&&wx[p.id]?.[day];return `<div class="card in"><span class="hora">${x.h||'--:--'}</span> <b>${e(p.n)}</b><br><small>${day?w||'Previsão disponível até 16 dias antes':''}${p.cat=='n'&&chuva(p,day)>=60?' · ⚠️ risco de chuva':''}</small><div class="r">${sel(p,'d',[['','Sem dia'],...d.map(a=>[a,br(a)])],x.d)}<input type="time" style="width:auto" value="${x.h||''}" onchange="set(${p.id},'h',this.value)">${sel(p,'dur',[30,60,75,90,120,150,180,240,360].map(m=>[m,m<60?m+' min':Math.floor(m/60)+'h'+(m%60||'')]),x.dur||DUR[p.cat]||90)}</div><input placeholder="Reservas, ingressos, anotações" value="${e(x.o)}" onchange="set(${p.id},'o',this.value)"></div>`}).join('')||'<p class="m">Dia livre.</p>')+'</div>'});weather()}
 $('v').innerHTML=h;
 if(tab=='b'&&$('sw'))swipe($('sw'));
-if(tab=='m'){const pts=S.saved.map(p=>[p.lat,p.lon]);if(S.me)pts.push([S.me.lat,S.me.lon]);map=L.map('map').setView([-28.29,-53.5],7);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-S.saved.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:9,color:'#0b6e62',fillOpacity:.8}).addTo(map).bindPopup(`<b>${e(p.n)}</b><br>${dist(p)}`));
-if(S.me)L.circleMarker([S.me.lat,S.me.lon],{radius:9,color:'#b23a48',fillOpacity:1}).addTo(map).bindPopup('Você está aqui');if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:13})}}
-function swipe(c){let x0=null,dx=0;c.onpointerdown=v=>{if(v.target.closest('a'))return;x0=v.clientX;dx=0;c.setPointerCapture(v.pointerId)};c.onpointermove=v=>{if(x0===null)return;dx=v.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`};c.onpointerup=c.onpointercancel=()=>{x0=null;Math.abs(dx)>90?decide(dx>0):c.style.transform=''}}
+if(tab=='m'){const pts=S.saved.map(p=>[p.lat,p.lon]);map=L.map('map').setView(S.centro?[S.centro.lat,S.centro.lon]:[-28.29,-53.5],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+S.saved.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:9,color:'#e4572e',fillOpacity:.85}).addTo(map).bindPopup(`<b>${e(p.n)}</b><br>${dist(p)}`));
+if(S.me){L.circleMarker([S.me.lat,S.me.lon],{radius:9,color:'#0f766e',fillOpacity:1}).addTo(map).bindPopup('Você está aqui');if(!pts.length||km(S.me,{lat:pts[0][0],lon:pts[0][1]})<800)pts.push([S.me.lat,S.me.lon])}if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:13})}}
+function swipe(c){let x0=null,dx=0;const st=c.querySelector('.stamp');c.onpointerdown=v=>{if(v.target.closest('a'))return;x0=v.clientX;dx=0;c.setPointerCapture(v.pointerId)};c.onpointermove=v=>{if(x0===null)return;dx=v.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`;st.textContent=dx>0?'QUERO IR':'PASSO';st.style.color=dx>0?'#5eead4':'#ff8095';st.style.opacity=Math.min(1,Math.abs(dx)/90)};c.onpointerup=c.onpointercancel=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90)decide(dx>0);else{c.style.transform='';st.style.opacity=0}}}
 S.deck=S.deck.filter(p=>p.cat);render();if(!S.me)locate();else roads();
 </script></body></html>
